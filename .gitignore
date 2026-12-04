@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# JS
+node_modules/
+dist/
+*.tsbuildinfo
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+data/
+datasets/
+weights/
+*.onnx
+*.pth
+*.pt
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
