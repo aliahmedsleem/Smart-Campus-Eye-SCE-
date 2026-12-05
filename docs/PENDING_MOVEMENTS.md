@@ -1,0 +1,2 @@
+# Unidentified movements
+Operator-confirmed anonymous entry/exit records, no automatic image capture or matching. Admin can register a new student and link a movement transactionally, preserving original time and operator. Pending records are excluded from existing verified counts until resolved. Existing student linking and photo association are not implemented in this module. No access authorization. Database table created at startup. Field and CI validation pending.

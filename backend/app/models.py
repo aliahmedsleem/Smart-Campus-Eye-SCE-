@@ -67,3 +67,11 @@ class Enrollment(Base):
     student_id: Mapped[int | None]=mapped_column(ForeignKey("students.id"),nullable=True,unique=True)
     operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime]=mapped_column(DateTime)
+
+class PendingMovement(Base):
+    __tablename__="pending_movements"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    direction: Mapped[str]=mapped_column(String(8))
+    operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
+    resolved_event_id: Mapped[int | None]=mapped_column(ForeignKey("access_events.id"),nullable=True,unique=True)
