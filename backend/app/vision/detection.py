@@ -2,6 +2,7 @@
 from threading import Lock
 from time import perf_counter
 from pathlib import Path
+from .quality import quality_issues
 
 class Detector:
     def __init__(self, model):
@@ -34,5 +35,8 @@ class Detector:
             gray=cv.cvtColor(image[top:bottom,left:right],cv.COLOR_BGR2GRAY)
             blur=float(cv.Laplacian(gray,cv.CV_64F).var())
             exposure=float(gray.mean())
-            results.append({"box":[left/w,top/h,(right-left)/w,(bottom-top)/h],"confidence":float(face[-1]),"sharpness":blur,"brightness":exposure,"quality_ok":min(right-left,bottom-top)>=80 and blur>=40 and 35<=exposure<=220})
+            contrast=float(gray.std())
+            clipped=x<0 or y<0 or x+bw>sw or y+bh>sh
+            issues=quality_issues(min(right-left,bottom-top),blur,exposure,contrast,clipped)
+            results.append({"box":[left/w,top/h,(right-left)/w,(bottom-top)/h],"confidence":float(face[-1]),"sharpness":blur,"brightness":exposure,"contrast":contrast,"quality_issues":issues,"quality_ok":not issues})
         return {"faces":results,"inference_ms":round((perf_counter()-start)*1000,2)}
