@@ -1,3 +1,4 @@
+from app.audit import record
 import base64
 import hashlib
 import io
@@ -32,6 +33,7 @@ def issue(student_id:int,user:User=Depends(admin),db:Session=Depends(get_db)):
         credential.digest=digest(token)
         credential.issued_at=now()
         credential.active=True
+    record(db,user.id,'credential.issue',student_id)
     db.commit()
     return dict(qr_png=base64.b64encode(buffer.getvalue()).decode(),student_number=student.student_number,full_name=student.full_name,department=student.department)
 
@@ -41,6 +43,7 @@ def revoke(student_id:int,user:User=Depends(admin),db:Session=Depends(get_db)):
     if credential is None:
         raise HTTPException(404,"Credential not found")
     credential.active=False
+    record(db,user.id,'credential.revoke',student_id)
     db.commit()
     return {"revoked":True}
 

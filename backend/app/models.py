@@ -42,3 +42,11 @@ class StudentCredential(Base):
     digest: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     issued_at: Mapped[datetime] = mapped_column(DateTime)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+class AuditEvent(Base):
+    __tablename__="audit_events"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    actor_id: Mapped[int | None]=mapped_column(Integer,nullable=True)
+    action: Mapped[str]=mapped_column(String(64),index=True)
+    target_id: Mapped[int | None]=mapped_column(Integer,nullable=True)
+    created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
