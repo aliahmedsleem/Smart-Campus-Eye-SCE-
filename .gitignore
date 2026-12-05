@@ -23,3 +23,12 @@ weights/
 .DS_Store
 .idea/
 .vscode/
+
+# Local runtime and evaluation data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+.env
+.env.*
+!.env.example

@@ -1,0 +1,2 @@
+# QA checklist
+Verified previous commit 63c1bde: 21 tests passed, frontend build passed (GitHub Actions 47481106430). New credential lifecycle test covers issue, reissue, revoke and role enforcement. New commit requires CI verification. Manual acceptance: login, create synthetic student, issue QR, scan, independently verify credential, record entry/exit, export CSV, test camera stop and model readiness. Do not claim measured model accuracy until benchmark results exist.
