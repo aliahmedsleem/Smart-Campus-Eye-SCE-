@@ -1,0 +1,2 @@
+# Registration portraits
+Admin may select an existing voluntary pending registration portrait when creating a student from a pending movement. Student, movement and portrait association are committed together. No face matching or automatic capture. Portraits are displayed only in the enrollment selection, not the general access history. Existing-student linking does not attach a portrait. First 20 pending portraits shown. Photo removal leaves the movement association identifier as historical metadata. CI and field testing pending.

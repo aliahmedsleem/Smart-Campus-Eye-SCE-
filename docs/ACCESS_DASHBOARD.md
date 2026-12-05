@@ -1,0 +1,2 @@
+# Access desk
+Manual credential lookup and explicit confirmation, daily event counts using Baghdad UTC+3, paginated history, current-page direction filter and CSV export. CSV includes personal data; handle according to campus policy. No QR camera reader yet. Names and departments reflect current student records, not historical snapshots. No automatic gate actuation. Tests and browser verification pending.

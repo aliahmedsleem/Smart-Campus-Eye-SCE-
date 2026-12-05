@@ -1,0 +1,2 @@
+# Unidentified movements
+Operator-confirmed anonymous movements. Admin can register a new student or link an existing active student after verifying their credential in person. Original timestamp and operator preserved; transaction prevents double resolution. Pending records excluded from verified counts until resolved. No automatic capture, matching or access authorization. Photo association remains separate. CI and field validation pending.

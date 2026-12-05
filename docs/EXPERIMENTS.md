@@ -1,0 +1,2 @@
+# Research experiments
+Administrator-only persistent snapshots of recent successful detection timings. SQLite table created at startup. Titles and conditions are operator-entered; no personal data should be entered. Snapshot may include multiple camera sessions and operators; not a controlled isolated run. CSV exports numeric samples only. No biometric data, accuracy claims, deletion or automatic experiment isolation. CI and field verification pending.

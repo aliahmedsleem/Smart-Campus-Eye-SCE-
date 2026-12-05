@@ -1,0 +1,2 @@
+# Performance laboratory
+Admin-only rolling latency samples endpoint and portal. CSV export contains numeric timing and relative sample index only. Refresh every three seconds. Samples are volatile, per process, up to 256, successful requests only; no timestamps, images or identity data. Includes queue/decode/detection, excludes upload. Not a controlled benchmark or accuracy report. No persistence or offline score import. CI and field validation pending.

@@ -1,0 +1,2 @@
+# Access desk enrollment
+Administrators can open the existing voluntary enrollment camera within Access Control. Closing the panel unmounts the camera component and releases its stream. Capture requires participant consent and explicit action. Pending movement registration can load and select the resulting portrait. No automatic passerby capture or matching. Existing separate enrollment page remains available. Field validation pending.

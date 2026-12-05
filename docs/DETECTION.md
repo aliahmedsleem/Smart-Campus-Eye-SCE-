@@ -1,0 +1,2 @@
+# Face localization
+Authenticated POST /api/ai/detect accepts JPEG up to 1 MB. Returns normalized face boxes, detector confidence, provisional sharpness/brightness metrics and inference time. No identity lookup, storage or access decisions. Local development only; decoded pixel limits are checked after decoding, so production needs predecode limits and rate limiting. UI integration and actual model testing remain pending.

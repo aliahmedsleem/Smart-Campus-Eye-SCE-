@@ -1,21 +1,33 @@
 # Smart Campus Eye (SCE)
+AI-assisted campus access management research prototype.
 
-AI-assisted campus access management and **consent-based** face verification, built with FastAPI and React.
+## Features
+- Authenticated student directory and manual access event records.
+- Revocable QR credentials and browser-local QR scanning.
+- Webcam face localization and image-quality diagnostics with YuNet.
+- Offline SFace pair comparison and similarity-score evaluation.
+- No automatic identity search, physical gate actuation or validated liveness.
 
-> Under active development. Facial recognition is not yet configured for production access decisions. Use manual verification until security and biometric performance have been validated.
+## Windows setup (PowerShell)
+Clone the develop branch, then:
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-ai.txt
+.\.venv\Scripts\python.exe scripts/download_face_models.py
+.\.venv\Scripts\python.exe scripts/check_ai.py
+.\.venv\Scripts\python.exe scripts/create_admin.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+In a second terminal from the repository root:
+```powershell
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+Open http://127.0.0.1:5173. API docs: http://127.0.0.1:8000/api/docs.
 
-## Architecture
-- `backend/` FastAPI application, data models, APIs, role separation.
-- `frontend/` React + TypeScript, responsive English-language administrative UI.
-- `ai_engine/` optional, independently evaluated facial verification pipeline.
-- `docs/` architecture, evaluation and privacy safeguards.
-
-## Principles
-- Enrollment only with informed consent and non-biometric alternatives.
-- Human review for uncertain, unknown and spoof-suspected results.
-- Deny automated access in the absence of proven liveness and identity checks.
-- Minimal biometric retention; encryption, access logs and deletion workflows.
-- Never treat an unrecognized person as a threat by default.
-
-## Development
-See `docs/ARCHITECTURE.md` and individual service setup instructions when available.
+## Validation
+Previous commit 63c1bde: GitHub Actions run 47481106430 passed 21 backend tests and frontend build. Physical camera and model benchmarks remain unverified. See docs/ for architecture, evaluation and limitations. Use synthetic student records for demonstrations. Obtain consent before capturing faces. Never commit credentials, databases, model weights or personal data.
