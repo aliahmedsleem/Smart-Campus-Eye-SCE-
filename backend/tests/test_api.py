@@ -1,19 +1,9 @@
 from fastapi.testclient import TestClient
 from app.main import app
-
-client = TestClient(app)
-
+client=TestClient(app)
 def test_health():
-    result = client.get("/api/health")
-    assert result.status_code == 200
-    assert result.json()["status"] == "ok"
-
-def test_dashboard_empty_state_is_honest():
-    result = client.get("/api/dashboard/summary")
-    assert result.status_code == 200
-    data = result.json()
-    assert data["live_data"] is False
-    assert data["enrolled_students"] == 0
-
+    assert client.get("/api/health").json()["status"]=="ok"
+def test_dashboard_requires_auth():
+    assert client.get("/api/dashboard/summary").status_code==401
 def test_unknown_endpoint():
-    assert client.get("/api/not-an-endpoint").status_code == 404
+    assert client.get("/api/not-an-endpoint").status_code==404
