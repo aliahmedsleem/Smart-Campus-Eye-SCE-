@@ -35,3 +35,10 @@ class AccessEvent(Base):
     direction: Mapped[str] = mapped_column(String(8))
     method: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+class StudentCredential(Base):
+    __tablename__ = "student_credentials"
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    issued_at: Mapped[datetime] = mapped_column(DateTime)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)

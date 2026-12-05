@@ -1,0 +1,2 @@
+# Student QR credentials
+Admin-only issue/revoke. Random 256-bit token, SHA-256 digest stored, PNG returned once. Reissue replaces previous token. Authenticated resolve returns active student details, not access permission. QR is a copyable bearer credential, not proof of identity. Camera scanning and card printing are pending. Use TLS, rate limits and independent credential checks. Never publish real QR images.
