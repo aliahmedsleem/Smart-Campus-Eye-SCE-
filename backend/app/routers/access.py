@@ -49,7 +49,7 @@ def record(data:EventInput,user:User=Depends(current_user),db:Session=Depends(ge
 def events(limit:int=Query(50,ge=1,le=100),offset:int=Query(0,ge=0),user:User=Depends(current_user),db:Session=Depends(get_db)):
     if user.role not in ("admin","security"):
         raise HTTPException(403,"Operator role required")
-    return [serialize(e,s,u) for e,s,u in db.execute(select(AccessEvent,Student,User).join(Student,Student.id==AccessEvent.student_id).join(User,User.id==AccessEvent.operator_id).order_by(AccessEvent.id.desc()).offset(offset).limit(limit))]
+    return [serialize(e,s,u) for e,s,u in db.execute(select(AccessEvent,Student,User).join(Student,Student.id==AccessEvent.student_id).join(User,User.id==AccessEvent.operator_id).order_by(AccessEvent.created_at.desc(),AccessEvent.id.desc()).offset(offset).limit(limit))]
 
 @router.get("/lookup")
 def lookup(student_number:str=Query(min_length=1,max_length=50),user:User=Depends(current_user),db:Session=Depends(get_db)):
