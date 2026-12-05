@@ -49,3 +49,14 @@ def update_student(student_id: int,data: StudentInput,db: Session=Depends(get_db
         db.rollback()
         raise HTTPException(409,"Student number already exists")
     return student
+
+import base64
+from app.models import Enrollment, AccessEvent
+
+@router.get("/{student_id}/profile",dependencies=[Depends(admin)])
+def student_profile(student_id:int,offset:int=Query(0,ge=0),db:Session=Depends(get_db)):
+    student=db.get(Student,student_id)
+    if student is None:raise HTTPException(404,"Student not found")
+    portrait=db.scalar(select(Enrollment).where(Enrollment.student_id==student_id))
+    events=list(db.scalars(select(AccessEvent).where(AccessEvent.student_id==student_id).order_by(AccessEvent.created_at.desc(),AccessEvent.id.desc()).offset(offset).limit(21)))
+    return {"student":StudentOutput.model_validate(student).model_dump(),"photo":base64.b64encode(portrait.photo).decode() if portrait else None,"events":[{"id":e.id,"direction":e.direction,"created_at":e.created_at.isoformat()+"Z","method":e.method} for e in events[:20]],"more":len(events)>20}
