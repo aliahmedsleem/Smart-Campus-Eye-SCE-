@@ -1,0 +1,2 @@
+# User administration
+Admin-only list/create/update/password reset/session revocation. Argon2 hashes; no password hashes in responses. Changes to role, active status and passwords revoke all target sessions. Self role/status/password changes blocked in this interface. Password minimum 12 characters. No deletion. Rate limiting, audit log, forced password change, self-service password change and backup/recovery remain future work. CI and browser verification pending.
