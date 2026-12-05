@@ -1,0 +1,2 @@
+# Performance
+Model readiness cached for 60 seconds per process. Detection already reuses a lazy detector. Authenticated /api/ai/performance reports last 256 successful request processing times including threadpool wait and JPEG decode, excluding upload. No frames or identity data stored by telemetry. Run python scripts/benchmark_detection.py --iterations 100 from backend after model setup. Synthetic blank frames measure baseline compute only, not realistic face workloads or camera FPS. Hardware and new CI verification pending.

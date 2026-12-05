@@ -20,3 +20,17 @@ def inspect_models(directory=None):
     else:
         result["status"] = "ready"
     return result
+
+from threading import Lock
+from time import monotonic
+_cache_lock=Lock()
+_cached=None
+_cached_at=0.0
+
+def cached_status():
+    global _cached,_cached_at
+    with _cache_lock:
+        if _cached is None or monotonic()-_cached_at>=60:
+            _cached=inspect_models()
+            _cached_at=monotonic()
+        return {**_cached,'models':dict(_cached['models'])}

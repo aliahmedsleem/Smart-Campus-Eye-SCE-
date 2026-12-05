@@ -1,4 +1,6 @@
 from threading import Lock
+from time import perf_counter
+from app.vision.telemetry import timings
 from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from app.auth import current_user
@@ -34,7 +36,10 @@ async def detect(request:Request):
     if not data.startswith(b"\xff\xd8"):
         raise HTTPException(422,"Invalid JPEG")
     try:
-        return await run_in_threadpool(analyze,bytes(data))
+        start=perf_counter()
+        result=await run_in_threadpool(analyze,bytes(data))
+        timings.record((perf_counter()-start)*1000)
+        return result
     except ValueError:
         raise HTTPException(422,"Invalid image or dimensions")
     except Exception:
