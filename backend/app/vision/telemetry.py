@@ -10,9 +10,11 @@ class TimingWindow:
             raise ValueError("Invalid timing")
         with self.lock:
             self.values.append(ms)
-    def summary(self):
+    def snapshot(self):
         with self.lock:
-            values=sorted(self.values)
+            return list(self.values)
+    def summary(self):
+        values=sorted(self.snapshot())
         n=len(values)
         return {"samples":n,"mean_ms":round(sum(values)/n,2) if n else None,"p95_ms":round(values[ceil(n*.95)-1],2) if n else None,"scope":"recent successful requests in this process"}
 timings=TimingWindow()
