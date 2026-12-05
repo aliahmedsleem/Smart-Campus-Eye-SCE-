@@ -1,7 +1,8 @@
 from typing import Literal
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Student, AccessEvent, User
@@ -22,9 +23,13 @@ class EventOutput(BaseModel):
     direction: str
     method: str
     created_at: str
+    student_number: str
+    full_name: str
+    department: str
+    operator: str
 
-def serialize(event):
-    return dict(id=event.id,student_id=event.student_id,operator_id=event.operator_id,direction=event.direction,method=event.method,created_at=event.created_at.isoformat()+"Z")
+def serialize(event, student, operator):
+    return dict(id=event.id,student_id=event.student_id,operator_id=event.operator_id,direction=event.direction,method=event.method,created_at=event.created_at.isoformat()+"Z",student_number=student.student_number,full_name=student.full_name,department=student.department,operator=operator.username)
 
 @router.post("/events",status_code=201,response_model=EventOutput)
 def record(data:EventInput,user:User=Depends(current_user),db:Session=Depends(get_db)):
@@ -38,10 +43,27 @@ def record(data:EventInput,user:User=Depends(current_user),db:Session=Depends(ge
     event=AccessEvent(student_id=student.id,operator_id=user.id,direction=data.direction,method="manual_confirmation",created_at=now())
     db.add(event)
     db.commit()
-    return serialize(event)
+    return serialize(event,student,user)
 
 @router.get("/events",response_model=list[EventOutput])
 def events(limit:int=Query(50,ge=1,le=100),offset:int=Query(0,ge=0),user:User=Depends(current_user),db:Session=Depends(get_db)):
     if user.role not in ("admin","security"):
         raise HTTPException(403,"Operator role required")
-    return [serialize(e) for e in db.scalars(select(AccessEvent).order_by(AccessEvent.id.desc()).offset(offset).limit(limit))]
+    return [serialize(e,s,u) for e,s,u in db.execute(select(AccessEvent,Student,User).join(Student,Student.id==AccessEvent.student_id).join(User,User.id==AccessEvent.operator_id).order_by(AccessEvent.id.desc()).offset(offset).limit(limit))]
+
+@router.get("/lookup")
+def lookup(student_number:str=Query(min_length=1,max_length=50),user:User=Depends(current_user),db:Session=Depends(get_db)):
+    if user.role not in ("admin","security"):
+        raise HTTPException(403,"Operator role required")
+    s=db.scalar(select(Student).where(Student.student_number==student_number.strip()))
+    if s is None:
+        raise HTTPException(404,"Student not found")
+    return dict(student_number=s.student_number,full_name=s.full_name,department=s.department,year=s.year,active=s.active)
+
+@router.get("/summary")
+def summary(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    if user.role not in ("admin","security"):
+        raise HTTPException(403,"Operator role required")
+    start=(now()+timedelta(hours=3)).replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(hours=3)
+    rows=dict(db.execute(select(AccessEvent.direction,func.count()).where(AccessEvent.created_at>=start,AccessEvent.created_at<start+timedelta(days=1)).group_by(AccessEvent.direction)).all())
+    return dict(entries=rows.get("entry",0),exits=rows.get("exit",0),timezone="Asia/Baghdad")
