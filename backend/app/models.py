@@ -50,3 +50,12 @@ class AuditEvent(Base):
     action: Mapped[str]=mapped_column(String(64),index=True)
     target_id: Mapped[int | None]=mapped_column(Integer,nullable=True)
     created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
+
+class Experiment(Base):
+    __tablename__="experiments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    title: Mapped[str]=mapped_column(String(120))
+    conditions: Mapped[str]=mapped_column(String(500))
+    samples_json: Mapped[str]=mapped_column(String(8192))
+    operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
