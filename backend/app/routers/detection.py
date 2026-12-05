@@ -1,0 +1,41 @@
+from threading import Lock
+from fastapi import APIRouter, Depends, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
+from app.auth import current_user
+from app.vision.diagnostics import WEIGHTS,NAMES
+from app.vision.detection import Detector
+
+router=APIRouter(tags=["Face localization"])
+lock=Lock()
+detector=None
+MAX_BYTES=1_000_000
+
+def analyze(data):
+    global detector
+    import cv2
+    import numpy as np
+    with lock:
+        if detector is None:
+            detector=Detector(WEIGHTS/NAMES[0])
+    image=cv2.imdecode(np.frombuffer(data,dtype=np.uint8),cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("Invalid JPEG")
+    return detector.analyze(image)
+
+@router.post("/ai/detect",dependencies=[Depends(current_user)])
+async def detect(request:Request):
+    if request.headers.get("content-type","").split(";")[0]!="image/jpeg":
+        raise HTTPException(415,"JPEG required")
+    data=bytearray()
+    async for chunk in request.stream():
+        if len(data)+len(chunk)>MAX_BYTES:
+            raise HTTPException(413,"Image too large")
+        data.extend(chunk)
+    if not data.startswith(b"\xff\xd8"):
+        raise HTTPException(422,"Invalid JPEG")
+    try:
+        return await run_in_threadpool(analyze,bytes(data))
+    except ValueError:
+        raise HTTPException(422,"Invalid image or dimensions")
+    except Exception:
+        raise HTTPException(503,"Detector unavailable")
