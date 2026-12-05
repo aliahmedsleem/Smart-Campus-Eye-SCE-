@@ -1,4 +1,4 @@
-from sqlalchemy import String, Boolean, Integer, ForeignKey, DateTime
+from sqlalchemy import LargeBinary, String, Boolean, Integer, ForeignKey, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 from datetime import datetime
@@ -59,3 +59,11 @@ class Experiment(Base):
     samples_json: Mapped[str]=mapped_column(String(8192))
     operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
+
+class Enrollment(Base):
+    __tablename__="enrollments"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    photo: Mapped[bytes]=mapped_column(LargeBinary)
+    student_id: Mapped[int | None]=mapped_column(ForeignKey("students.id"),nullable=True,unique=True)
+    operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime]=mapped_column(DateTime)
