@@ -102,3 +102,19 @@ def pending_register(id:int,data:Registration,user=Depends(admin),db:Session=Dep
         audit_record(db,user.id,"movement.register",id);db.commit()
     except IntegrityError:db.rollback();raise HTTPException(409,"Student number already exists")
     return {"student_id":s.id,"event_id":e.id}
+
+class LinkMovement(BaseModel):
+    student_number: str
+    confirmed: Literal[True]
+@router.post("/pending/{id}/link")
+def pending_link(id:int,data:LinkMovement,user=Depends(admin),db:Session=Depends(get_db)):
+    p=db.get(PendingMovement,id)
+    if not p or p.resolved_event_id is not None:raise HTTPException(409,"Movement not pending")
+    s=db.scalar(select(Student).where(Student.student_number==data.student_number.strip(),Student.active.is_(True)))
+    if s is None:raise HTTPException(404,"Active student not found")
+    e=AccessEvent(student_id=s.id,operator_id=p.operator_id,direction=p.direction,method="manual_confirmation",created_at=p.created_at)
+    db.add(e);db.flush()
+    result=db.execute(update(PendingMovement).where(PendingMovement.id==id,PendingMovement.resolved_event_id.is_(None)).values(resolved_event_id=e.id))
+    if result.rowcount!=1:db.rollback();raise HTTPException(409,"Movement already resolved")
+    audit_record(db,user.id,"movement.link",id);db.commit()
+    return {"student_id":s.id,"event_id":e.id}
