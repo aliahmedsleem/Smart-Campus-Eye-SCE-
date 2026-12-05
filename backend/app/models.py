@@ -75,3 +75,8 @@ class PendingMovement(Base):
     operator_id: Mapped[int]=mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime]=mapped_column(DateTime,index=True)
     resolved_event_id: Mapped[int | None]=mapped_column(ForeignKey("access_events.id"),nullable=True,unique=True)
+
+class MovementPortrait(Base):
+    __tablename__="movement_portraits"
+    movement_id: Mapped[int]=mapped_column(ForeignKey("pending_movements.id"),primary_key=True)
+    enrollment_id: Mapped[int]=mapped_column(Integer,unique=True)

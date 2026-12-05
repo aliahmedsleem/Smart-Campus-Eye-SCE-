@@ -70,10 +70,12 @@ def summary(user:User=Depends(current_user),db:Session=Depends(get_db)):
 
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
-from app.models import PendingMovement
+from app.models import PendingMovement, MovementPortrait, Enrollment
 from app.auth import admin
 from app.routers.enrollment import Registration
 from app.audit import record as audit_record
+class PendingRegistration(Registration):
+    enrollment_id: int | None = None
 class PendingInput(BaseModel):
     direction: Literal["entry","exit"]
     confirmed: Literal[True]
@@ -88,10 +90,10 @@ def pending_list(offset:int=Query(0,ge=0),user=Depends(current_user),db:Session=
     if user.role not in ("admin","security"):raise HTTPException(403,"Operator role required")
     return [{"id":p.id,"direction":p.direction,"created_at":p.created_at.isoformat()+"Z"} for p in db.scalars(select(PendingMovement).where(PendingMovement.resolved_event_id.is_(None)).order_by(PendingMovement.id.desc()).offset(offset).limit(50))]
 @router.post("/pending/{id}/register")
-def pending_register(id:int,data:Registration,user=Depends(admin),db:Session=Depends(get_db)):
+def pending_register(id:int,data:PendingRegistration,user=Depends(admin),db:Session=Depends(get_db)):
     p=db.get(PendingMovement,id)
     if not p or p.resolved_event_id is not None:raise HTTPException(409,"Movement not pending")
-    fields={k:v.strip() if isinstance(v,str) else v for k,v in data.model_dump().items()}
+    fields={k:v.strip() if isinstance(v,str) else v for k,v in data.model_dump(exclude={"enrollment_id"}).items()}
     if not all(fields.values()):raise HTTPException(422,"Complete all fields")
     try:
         s=Student(**fields,active=True);db.add(s);db.flush()
@@ -99,6 +101,10 @@ def pending_register(id:int,data:Registration,user=Depends(admin),db:Session=Dep
         db.add(e);db.flush()
         result=db.execute(update(PendingMovement).where(PendingMovement.id==id,PendingMovement.resolved_event_id.is_(None)).values(resolved_event_id=e.id))
         if result.rowcount!=1:db.rollback();raise HTTPException(409,"Movement already resolved")
+        if data.enrollment_id is not None:
+            photo=db.execute(update(Enrollment).where(Enrollment.id==data.enrollment_id,Enrollment.student_id.is_(None)).values(student_id=s.id))
+            if photo.rowcount!=1:db.rollback();raise HTTPException(409,"Registration photo unavailable")
+            db.add(MovementPortrait(movement_id=id,enrollment_id=data.enrollment_id))
         audit_record(db,user.id,"movement.register",id);db.commit()
     except IntegrityError:db.rollback();raise HTTPException(409,"Student number already exists")
     return {"student_id":s.id,"event_id":e.id}
