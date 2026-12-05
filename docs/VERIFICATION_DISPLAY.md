@@ -1,0 +1,2 @@
+# Verification result display
+A single explicit consented verification returns a normalized face box from the same submitted JPEG. The browser shows the captured frame separately from the live stream with green/name or red/not verified. Clear result removes the in-memory snapshot. No persistent probe storage or live identity tracking. The result is not an access decision; liveness is not evaluated.

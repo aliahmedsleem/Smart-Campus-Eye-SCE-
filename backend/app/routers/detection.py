@@ -60,7 +60,10 @@ def verify_pair(reference,probe):
         if verification_engine is None:verification_engine=FaceEngine(*(WEIGHTS/n for n in NAMES))
     images=[cv2.imdecode(np.frombuffer(x,np.uint8),cv2.IMREAD_COLOR) for x in (reference,probe)]
     if any(x is None for x in images):raise ValueError("Invalid image")
-    return verification_engine.compare(*images)
+    result=verification_engine.compare(*images)
+    localization=analyze(probe)
+    if len(localization['faces'])!=1:raise ValueError('Exactly one localized face required')
+    return {**result,'box':localization['faces'][0]['box']}
 
 @router.post("/ai/verify")
 async def verify(request:Request,student_number:str=Query(min_length=1,max_length=50),consent:bool=Query(False),user=Depends(current_user),db:Session=Depends(get_db)):
@@ -79,4 +82,4 @@ async def verify(request:Request,student_number:str=Query(min_length=1,max_lengt
     except ValueError as e:raise HTTPException(422,str(e))
     except Exception:raise HTTPException(503,"Verification unavailable")
     matched=result["similarity"]>=0.363
-    return {"matched":matched,"name":student.full_name if matched else None,"similarity":result["similarity"],"threshold":0.363,"liveness":"not_evaluated","access_authorized":False}
+    return {"box":result["box"],"matched":matched,"name":student.full_name if matched else None,"similarity":result["similarity"],"threshold":0.363,"liveness":"not_evaluated","access_authorized":False}
