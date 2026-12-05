@@ -1,0 +1,2 @@
+# Claimed identity verification
+Explicit participant consent and university ID, single captured probe compared only to that student's portrait. Provisional SFace cosine threshold 0.363; not calibrated on campus data. No liveness or access authorization. Result displayed separately from live localization to avoid attributing a stale result to another face. Mismatch plays one short sound per explicit attempt. No automatic identity search. CI and real model validation pending.
