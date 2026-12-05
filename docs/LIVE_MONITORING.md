@@ -1,0 +1,2 @@
+# Live monitoring
+Authenticated local webcam analysis sends sampled JPEG frames to the backend, with one request in flight and 200 ms delay between requests. No recording or identity search. Overlay positions are from the most recently analyzed frame and may lag live video. Analysis FPS is measured between successful responses, not camera FPS. Start requires informed consent. Stop/navigation cancels requests and releases camera tracks. Actual hardware performance and model accuracy remain to be measured.
